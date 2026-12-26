@@ -23,7 +23,10 @@ const authLimiter = rateLimit({
 const router=express.Router();
 router.use(authRouterLimiter)
 
-router.get('/google', passport.authenticate('google', { scope: ["profile", "email"], session: false }));
+router.get('/google', (req, res, next) => {
+    const state = req.query.redirect === 'apidoot://auth' ? 'apidoot' : 'web';
+    passport.authenticate('google', { scope: ["profile", "email"], session: false, state })(req, res, next);
+});
 router.get('/google/callback', handleGoogleCallback, googleCallbackController);
 router.post('/google/exchange', authLimiter, googleExchangeController);
 router.post('/onboarding', authLimiter, verifySessionToken(true),completeOnboarding)

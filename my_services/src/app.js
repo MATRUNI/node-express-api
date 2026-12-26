@@ -16,10 +16,17 @@ import audioRouter from './routes/AudioRoute.js';
 import sharingRoute from './routes/SharingAndNotification.js';
 import passport from "passport"
 import './config/passport.js'
+import { allowedOrigins } from './utils/cors.js';
 
 const app=express();
 
 app.set('trust proxy', 1);
+
+app.use(cors({
+  origin: allowedOrigins,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  credentials: true,
+}));
 
 app.use(cors({
     origin: process.env.FRONTEND_URL||"http://localhost:5173",

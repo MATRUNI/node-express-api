@@ -71,17 +71,18 @@ function issueGoogleExchangeToken(userId) {
 }
 
 export const googleCallbackController = async (req, res) => {
+    const target = req.query?.state === 'apidoot'? 'apidoot://auth': `${frontendUrl()}/auth`;
     try {
         const user = req.user;
         if (!user) {
-            return res.redirect(`${frontendUrl()}/auth?error=auth_failed`);
+            return res.redirect(`${target}?error=auth_failed`);
         }
 
         const token = issueGoogleExchangeToken(user.id);
-        return res.redirect(`${frontendUrl()}/auth?oauth_token=${encodeURIComponent(token)}`);
+        return res.redirect(`${target}?oauth_token=${encodeURIComponent(token)}`);
     } catch (error) {
         console.error("Google Auth Callback Error:", error);
-        return res.redirect(`${frontendUrl()}/auth?error=server_error`);
+        return res.redirect(`${target}?error=server_error`);
     }
 };
 

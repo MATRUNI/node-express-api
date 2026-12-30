@@ -32,6 +32,10 @@ export async function refreshSession(req, res)
             clearAuthCookies(res);
             return sendResponse(res, { statusCode: 403, success: false, message: "User session node untethered" });
         }
+        if (user.isBanned) {
+            clearAuthCookies(res);
+            return sendResponse(res, { statusCode: 403, success: false, message: "AUTH_ERROR: ACCOUNT_BANNED" });
+        }
         genAccessToken({userId:user.id, username:user.username,role:user.role ?? "user"}, res)
         return sendResponse(res, { statusCode: 200, success: true, message: "SESSION_ACCESS_RENEWED" });
     } catch (error) {
@@ -120,6 +124,9 @@ export const googleExchangeController = async (req, res) => {
         if (!user) {
             return sendResponse(res, { statusCode: 404, success: false, message: "AUTH_ERROR: USER_NOT_FOUND" });
         }
+        if (user.isBanned) {
+            return sendResponse(res, { statusCode: 403, success: false, message: "AUTH_ERROR: ACCOUNT_BANNED" });
+        }
 
         if (!user.username) {
             genSignUpSessionToken({ userId: user.id, isVerified: true }, res);
@@ -139,7 +146,7 @@ export const googleExchangeController = async (req, res) => {
             message: "LOGIN_SUCCESSFUL",
             data: {
                 needsOnboarding: false,
-                user: { username: user.username }
+                user: { username: user.username, role: user.role ?? 'user' }
             }
         });
     } catch (error) {
@@ -176,7 +183,7 @@ export const completeOnboarding = async (req, res) => {
             statusCode: 200,
             success: true,
             message: "ONBOARDING_COMPLETE",
-            data: { user: { id: updatedUser.id, username: updatedUser.username } }
+            data: { user: { id: updatedUser.id, username: updatedUser.username, role: updatedUser.role ?? "user" } }
         });
 
     } catch (error) {

@@ -7,11 +7,19 @@ datasource db {
   url      = env("NEON_DB")
 }
 
+enum Role {
+  user
+  dev
+  admin
+}
+
 model User {
   id                 String                @id @default(cuid())
   email              String                @unique
   username           String?               @unique
   password           String?
+  role               Role                  @default(user)
+  isBanned           Boolean               @default(false)
   isVerified         Boolean               @default(false)
   lastLogin          DateTime?
   createdAt          DateTime              @default(now())

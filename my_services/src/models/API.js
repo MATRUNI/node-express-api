@@ -7,6 +7,17 @@ const APISchema= new mongoose.Schema(
             maxLength:[30,"Name can't exceed 30 characters"],
             default: null
         },
+        ownerId:{
+            type:String,
+            default: null,
+            index: true
+        },
+        status:{
+            type:String,
+            enum:['draft','pending','published','rejected'],
+            default:'published',
+            index: true
+        },
         name:{
             type:String,
             required:[true,"API name is required"],

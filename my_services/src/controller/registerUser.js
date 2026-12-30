@@ -35,13 +35,14 @@ export const register = asyncHandler(async (req, res) => {
         isVerified:true
       })
     res.clearCookie("session_token", getCookieOptions());
-    genAccessToken({userId:newUser.id,username:newUser.username}, res)
-    await genRefreshToken({userId:newUser.id,username:newUser.username}, res)
+    const role = newUser.role ?? "user";
+    genAccessToken({userId:newUser.id,username:newUser.username,role}, res)
+    await genRefreshToken({userId:newUser.id,username:newUser.username,role}, res)
     return sendResponse(res, {
       statusCode: 201,
       success: true,
       message: "USER_REGISTERED_SUCCESSFULLY",
-      data: { user: { username } },
+      data: { user: { username, role } },
     });
 
   } catch (error) {

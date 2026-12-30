@@ -15,6 +15,8 @@ import runtimeRouter from './routes/runtimeRoute.js';
 import APIConfig from './routes/APIConfig_Route.js';
 import audioRouter from './routes/AudioRoute.js';
 import sharingRoute from './routes/SharingAndNotification.js';
+import devRouter from './routes/DevRoute.js';
+import adminRouter from './routes/AdminRoute.js';
 import passport from "passport"
 import './config/passport.js'
 import { allowedOrigins } from './utils/cors.js';
@@ -67,6 +69,8 @@ app.get('/health',(req,res)=>{
 app.use('/api',APIRouter)
 app.use('/api/auth',AuthRoute)
 app.use('/api/users',UserRoute)
+app.use('/api/dev',devRouter)
+app.use('/api/admin',adminRouter)
 app.use('/api/audio',audioRouter)
 app.use('/api/share',sharingRoute)
 app.use('/config',APIConfig)

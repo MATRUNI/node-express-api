@@ -36,18 +36,23 @@ export async function loginUser(req,res)
     {
         return sendResponse(res, { statusCode: 401, success: false, message: "AUTH_ERROR: INVALID_CREDENTIALS" });
     }
+    if(user.isBanned)
+    {
+        return sendResponse(res, { statusCode: 403, success: false, message: "AUTH_ERROR: ACCOUNT_BANNED" });
+    }
     await prisma.user.update({
         where:{email},
         data:{
             lastLogin: new Date()
         }
     });
-    genAccessToken({userId:user.id,username:user.username}, res)
-    await genRefreshToken({userId:user.id,username:user.username}, res)
+    const role = user.role ?? "user";
+    genAccessToken({userId:user.id,username:user.username,role}, res)
+    await genRefreshToken({userId:user.id,username:user.username,role}, res)
     return sendResponse(res, {
         statusCode: 200,
         success: true,
         message: "LOGIN_SUCCESSFUL",
-        data: { user: { username: user.username } }
+        data: { user: { username: user.username, role } }
     });
 }

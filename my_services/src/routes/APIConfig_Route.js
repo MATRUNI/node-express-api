@@ -1,20 +1,12 @@
 import express from 'express'
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { getById } from '../controller/configController.js';
+import { createAPI, getById } from '../controller/configController.js';
+import sendResponse from '../utils/sendResponse.js';
+import API_ConfigValidation from '../middlewares/validations/API_ConfigValidation.js';
 
 const router = express.Router();
-
-router.get('/api/:id',asyncHandler(async (req, res)=>{
-    const {id} = req.params
-
-    const response = await getById(id)
-
-    if (!response.success) {
-        return res.status(404).json({
-            message: response.message
-        });
-    }
-
-    return res.status(200).json(response.data);
+router.get('/api/:id',API_ConfigValidation.getAPI,asyncHandler(async (req, res)=>{
+    const response = await getById(req.verified.id)
+    return sendResponse(res,{data: response});
 }))
 export default router

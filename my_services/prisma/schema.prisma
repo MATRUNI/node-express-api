@@ -4,45 +4,35 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url = env("NEON_DB")
+  url      = env("NEON_DB")
 }
 
 model User {
-  id        String   @id @default(cuid())
-  googleId  String?  @unique
-  email     String   @unique
-  username  String?   @unique
-  password  String?
-
-  isVerified Boolean @default(false)
-
-  hashedRefreshToken String?  @unique
-  
-  stats Json @default("{}")
-
-  lastLogin DateTime?
-  createdAt DateTime  @default(now())
-
+  id                 String                @id @default(cuid())
+  email              String                @unique
+  username           String?               @unique
+  password           String?
+  isVerified         Boolean               @default(false)
+  lastLogin          DateTime?
+  createdAt          DateTime              @default(now())
+  hashedRefreshToken String?               @unique
+  stats              Json                  @default("{}")
+  googleId           String?               @unique
   sharedDataOwned    SharedData[]
   sharedDataReceived SharedDataRecipient[]
 }
 
 model SharedData {
-  id String @id @default(cuid())
-
-  ownerId String
-  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-
-  data    String
-  message String?
-  version Int   @default(1)
-
-  expiresAt DateTime
-  
+  ownerId    String
+  data       String
+  version    Int                   @default(1)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+  id         String                @id @default(cuid())
+  expiresAt  DateTime
+  message    String?
+  owner      User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   recipients SharedDataRecipient[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
   @@index([expiresAt])
 }
@@ -50,9 +40,8 @@ model SharedData {
 model SharedDataRecipient {
   sharedDataId String
   userId       String
-
-  sharedData SharedData @relation(fields: [sharedDataId], references: [id], onDelete: Cascade)
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sharedData   SharedData @relation(fields: [sharedDataId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([sharedDataId, userId])
   @@index([userId])

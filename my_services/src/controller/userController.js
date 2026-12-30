@@ -1,4 +1,5 @@
 import prisma from "../lib/prisma.js";
+import sendResponse from "../utils/sendResponse.js";
 
 export async function getMe(req, res) {
     try {
@@ -15,14 +16,19 @@ export async function getMe(req, res) {
         });
 
         if (!user) {
-            return res.status(404).json({ message: "User not found" });
+            return sendResponse(res, { statusCode: 404, success: false, message: "User not found" });
         }
-        return res.json({
-            username: user.username,
-            sharedDataId: user.sharedDataOwned[0]?.id ?? null
+        return sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "User fetched successfully",
+            data: {
+                username: user.username,
+                sharedDataId: user.sharedDataOwned[0]?.id ?? null
+            }
         });
     } catch (error) {
-        return res.status(500).json({ message: "Invalid session" });
+        return sendResponse(res, { statusCode: 500, success: false, message: "Invalid session" });
     }
 }
 
@@ -34,20 +40,24 @@ export async function getUserProfile(req, res) {
         });
 
         if (!user) {
-            return res.status(404).json({ message: "User not found" });
+            return sendResponse(res, { statusCode: 404, success: false, message: "User not found" });
         }
-        return res.json({
+        return sendResponse(res, {
+            statusCode: 200,
             success: true,
-            profile: {
-                username: user.username,
-                email: user.email,
-                createdAt: user.createdAt,
-                isVerified: user.isVerified,
-                savedAPI: user.savedAPI,
-                stats: user.stats
+            message: "Profile fetched successfully",
+            data: {
+                profile: {
+                    username: user.username,
+                    email: user.email,
+                    createdAt: user.createdAt,
+                    isVerified: user.isVerified,
+                    savedAPI: user.savedAPI,
+                    stats: user.stats
+                }
             }
         });
     } catch (error) {
-        return res.status(500).json({ message: "Internal server error" });
+        return sendResponse(res, { statusCode: 500, success: false, message: "Internal server error" });
     }
 }

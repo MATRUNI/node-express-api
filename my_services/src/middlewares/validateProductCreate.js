@@ -2,6 +2,7 @@ import whitelist from '../utils/ProductWhiteList.js';
 import { productFields } from '../utils/AllowedProductFields.js';
 import { makeSKU,makeSlug } from '../utils/genericHelper.js';
 import SandboxProduct from '../models/sandBox/Products.js';
+import sendResponse from '../utils/sendResponse.js';
 
 export const validateProductCreate = async (req, res, next) => {
     try {
@@ -21,9 +22,11 @@ export const validateProductCreate = async (req, res, next) => {
         req.verifiedProduct = data
         next();
     } catch (error) {
-        return res.status(400).json({ 
-            error: "Validation failed", 
-            details: error.errors||error.message 
+        return sendResponse(res, {
+            statusCode: 400,
+            success: false,
+            message: "Validation failed",
+            data: { details: error.errors || error.message }
         });
     }
 };
@@ -35,9 +38,11 @@ export const validateProductPatch = async (req, res, next) => {
         next();
     } catch (error) {
 
-        return res.status(400).json({ 
-            error: "Validation failed", 
-            details: error.errors||error.message 
+        return sendResponse(res, {
+            statusCode: 400,
+            success: false,
+            message: "Validation failed",
+            data: { details: error.errors || error.message }
         });
     }
 };

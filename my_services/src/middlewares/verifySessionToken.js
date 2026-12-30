@@ -1,12 +1,15 @@
 import jwt from 'jsonwebtoken'
+import sendResponse from '../utils/sendResponse.js';
 
 export const verifySessionToken = (requireVerified = false) => {
   return (req, res, next) => {
     const token = req.cookies?.session_token;
 
     if (!token) {
-      return res.status(401).json({
-        error: "AUTH_ERROR: ACCESS_DENIED",
+      return sendResponse(res, {
+        statusCode: 401,
+        success: false,
+        message: "AUTH_ERROR: ACCESS_DENIED",
       });
     }
 
@@ -14,16 +17,20 @@ export const verifySessionToken = (requireVerified = false) => {
       const verified = jwt.verify(token, process.env.SECRET_KEY);
 
       if (requireVerified && !verified.isVerified) {
-        return res.status(403).json({
-          error: "AUTH_ERROR: USER_NOT_VERIFIED",
+        return sendResponse(res, {
+          statusCode: 403,
+          success: false,
+          message: "AUTH_ERROR: USER_NOT_VERIFIED",
         });
       }
 
       req.user = verified;
       return next();
     } catch {
-      return res.status(403).json({
-        error: "AUTH_ERROR: INVALID_OR_EXPIRED_TOKEN",
+      return sendResponse(res, {
+        statusCode: 403,
+        success: false,
+        message: "AUTH_ERROR: INVALID_OR_EXPIRED_TOKEN",
       });
     }
   };

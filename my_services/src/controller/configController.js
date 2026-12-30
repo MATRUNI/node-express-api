@@ -3,17 +3,41 @@ import APIConfig from "../models/API_Config.js"
 import API from "../models/API.js";
 
 export const getById = async (id)=>{
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-        return { success: false, message: "Invalid ID" };
-    }
-
     const data = await APIConfig.findById(id);
 
     if (!data) {
-        return { success: false, message: "Not found" };
+        throw Object.assign(new Error("Not found."), {
+            statusCode: 404
+        });
     }
 
-    return { success: true, data };
+    return data;
+}
+
+export async function createAPI (config,details,username)
+{
+    const session = await mongoose.startSession();
+    try 
+    {
+        let result;
+        await session.withTransaction(async()=>{
+            const id = new mongoose.Types.ObjectId();
+            const configCreate = await APIConfig.create([{_id:id,...config}],{session});
+            const detailsCreate = await API.create([{_id:id,developer:username,...details}],{session});
+            result = {
+                config: configCreate[0],
+                details: detailsCreate[0]
+            }
+        });
+        return {
+            success: true,
+            data: result
+        }
+    } 
+    finally
+    {
+        await session.endSession()
+    }
 }
 
 export const setAPIConfig = async (config,id)=>{

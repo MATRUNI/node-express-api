@@ -5,6 +5,7 @@ import { putSharedData,
     getUsernamesWithPrefix
  } from "../services/shareing.js";
 import { z } from "zod";
+import sendResponse from "../utils/sendResponse.js";
 
 const ApiConfigSchema = z.object({
   url: z.url(),
@@ -23,26 +24,41 @@ export const shareData = asyncHandler(async(req,res)=>{
     const {userId} = req.user
     const sanitizedData = ApiConfigSchema.safeParse(config);
     if (!sanitizedData.success) {
-        return res.status(400).json({ error: "Invalid configuration format", details: sanitizedData.error.errors });
+        return sendResponse(res, {
+            statusCode: 400,
+            success: false,
+            message: "Invalid configuration format",
+            data: { details: sanitizedData.error.errors }
+        });
     }
     
     if (!Array.isArray(recievers) || recievers.length === 0) {
-        return res.status(400).json({ error: "At least one receiver is required" });
+        return sendResponse(res, { statusCode: 400, success: false, message: "At least one receiver is required" });
     }
 
     const response = await putSharedData({data:sanitizedData.data,sender:userId,recievers,message})
     
     if (!response.success) {
-        return res.status(500).json(response);
+        return sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: response.message || "Failed to share configuration",
+            data: response.data ?? response
+        });
     }
     
-    res.json(response)
+    return sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: response.message || "Configuration shared successfully",
+        data: response.data ?? response
+    });
 })
 
 export const getSharedDataRecipients = asyncHandler(async(req,res)=>{
     const {sharedDataId} = req.params;
     const usernames = await getSharedDataUser(sharedDataId);
-    return res.json( usernames );
+    return sendResponse(res, { statusCode: 200, success: true, message: "Recipients fetched successfully", data: usernames });
 })
 
 export const consumeSharedConfig = asyncHandler(async(req,res)=>{
@@ -50,20 +66,20 @@ export const consumeSharedConfig = asyncHandler(async(req,res)=>{
     const {sharedDataId} = req.params;
     
     if(!sharedDataId) {
-        return res.status(400).json({ error: "Shared Data ID is required" });
+        return sendResponse(res, { statusCode: 400, success: false, message: "Shared Data ID is required" });
     }
 
     const response = await consumeData({userId, sharedDataId});
-    return res.json(response);
+    return sendResponse(res, { statusCode: 200, success: true, message: "Shared configuration consumed", data: response });
 })
 
 export const searchUsernames = asyncHandler(async(req,res)=>{
     const { value } = req.params
     if(!(value.length>=2))
     {
-        return res.status(400).json({error: "Search value must be at least 3 characters long"})
+        return sendResponse(res, { statusCode: 400, success: false, message: "Search value must be at least 3 characters long" });
     }
     const usernames = await getUsernamesWithPrefix({pre:value});
     
-    return res.status(200).json(usernames)
+    return sendResponse(res, { statusCode: 200, success: true, message: "Usernames fetched successfully", data: usernames });
 })

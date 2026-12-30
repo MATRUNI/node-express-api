@@ -1,4 +1,5 @@
 import AppErrors from "../utils/AppErrors.js";
+import sendResponse from "../utils/sendResponse.js";
 
 function handleValidationError(err) {
     const errors = {};
@@ -30,18 +31,22 @@ export default (err, req, res, next) => {
     if (err.name === 'ValidationError') error = handleValidationError(err);
     if (err.code === 11000) error = handleDuplicateKeyError(err);
     if (error.isOperational) {
-        return res.status(error.statusCode).json({
+        return sendResponse(res, {
+            statusCode: error.statusCode,
             success: false,
-            status: error.status,
             message: error.message,
-            errors: error.errors
+            data: {
+                status: error.status,
+                errors: error.errors
+            }
         });
     }
 
     console.error('ERROR 💥:', err);
-    return res.status(500).json({
+    return sendResponse(res, {
+        statusCode: 500,
         success: false,
-        status: 'error',
-        message: 'Something went completely wrong on our end.'
+        message: 'Something went completely wrong on our end.',
+        data: { status: 'error' }
     });
 };

@@ -1,10 +1,13 @@
+import sendResponse from '../utils/sendResponse.js';
 
 export async function verifyHuman(req, res, next) {
   const turnstileToken = req.body?.turnstileToken || req.headers['x-turnstile-token'];
 
   if (!turnstileToken) {
-    return res.status(400).json({
-      error: "Missing Turnstile token"
+    return sendResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "Missing Turnstile token"
     });
   }
 
@@ -26,8 +29,10 @@ export async function verifyHuman(req, res, next) {
   const result = await response.json();
 
   if (!result.success) {
-    return res.status(403).json({
-      error: "Bot verification failed"
+    return sendResponse(res, {
+      statusCode: 403,
+      success: false,
+      message: "Bot verification failed"
     });
   }
 

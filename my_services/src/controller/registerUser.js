@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getCookieOptions } from "../utils/cookieOptions.js";
 import { createUser } from "../services/AuthLogic.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import sendResponse from "../utils/sendResponse.js";
 
 const registerSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters").max(30),
@@ -16,7 +17,12 @@ export const register = asyncHandler(async (req, res) => {
   const {username, email} = req.user;
   const validationResult = registerSchema.safeParse({email,username,password});
   if (!validationResult.success) {
-    return res.status(400).json({ error: "VALIDATION_ERROR: PAYLOAD_INVALID", details: validationResult.error.issues });
+    return sendResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "VALIDATION_ERROR: PAYLOAD_INVALID",
+      data: { details: validationResult.error.issues }
+    });
   }
 
   try 
@@ -31,16 +37,20 @@ export const register = asyncHandler(async (req, res) => {
     res.clearCookie("session_token", getCookieOptions());
     genAccessToken({userId:newUser.id,username:newUser.username}, res)
     await genRefreshToken({userId:newUser.id,username:newUser.username}, res)
-    return res.status(201).json({
+    return sendResponse(res, {
+      statusCode: 201,
+      success: true,
       message: "USER_REGISTERED_SUCCESSFULLY",
-      user: {username},
+      data: { user: { username } },
     });
 
   } catch (error) {
     console.log(error)
-    return res.status(500).json({
-      error: "SERVER_ERROR: REGISTRATION_FAILED",
-      details: error.message
+    return sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: "SERVER_ERROR: REGISTRATION_FAILED",
+      data: { details: error.message }
     });
   }
 })

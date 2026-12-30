@@ -1,6 +1,7 @@
 import express from'express';
 import cookieParser from 'cookie-parser'
 import globalErrorHandlers from './middlewares/errorMiddleWare.js'
+import sendResponse from './utils/sendResponse.js';
 import APIRouter from './routes/APIRoute.js'
 import AuthRoute from './routes/AuthRoute.js'
 import UserRoute from './routes/UserRoute.js'
@@ -60,7 +61,7 @@ app.use((req,res,next)=>{
 });
 // for waking the cold server
 app.get('/health',(req,res)=>{
-    res.json({health:"OK"})
+    return sendResponse(res, { statusCode: 200, success: true, message: "OK", data: { health: "OK" } });
 })
 
 app.use('/api',APIRouter)

@@ -126,13 +126,13 @@ export async function updateAPIPairById(id, { config, details }, user, enforceOw
         const sanitizedDetails = { ...details };
         delete sanitizedDetails.ownerId;
         if (config) sanitizedDetails.hasConfig = true;
-        updates.push(API.findByIdAndUpdate(id, { $set: sanitizedDetails }, { new: true, runValidators: true }));
+        updates.push(API.findByIdAndUpdate(id, { $set: sanitizedDetails }, { returnDocument: 'after', runValidators: true }));
     } else {
         updates.push(Promise.resolve(existingApi));
     }
 
     if (config) {
-        updates.push(APIConfig.findByIdAndUpdate(id, { $set: config }, { new: true, upsert: true, runValidators: true }));
+        updates.push(APIConfig.findByIdAndUpdate(id, { $set: config }, { returnDocument: 'after', upsert: true, runValidators: true }));
     } else {
         updates.push(APIConfig.findById(id));
     }
@@ -161,7 +161,7 @@ export async function updateAPIStatusById(id, status) {
     const updated = await API.findByIdAndUpdate(
         id,
         { $set: { status } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
     );
     if (!updated) {
         throw new AppErrors("API not found.", 404);
